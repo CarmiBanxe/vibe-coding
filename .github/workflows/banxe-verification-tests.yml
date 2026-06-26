@@ -15,6 +15,9 @@ jobs:
   verification-network:
     name: Cross-Verification Network (5 categories)
     runs-on: ubuntu-latest
+    # R-10.3: LLM-eval requires evo1/LiteLLM self-hosted runner — informational until migrated
+    # TODO(R-10.3): migrate to self-hosted runner with Tailscale access to evo1:11434 (Ollama/LiteLLM)
+    continue-on-error: true
 
     steps:
       - uses: actions/checkout@v4
@@ -29,6 +32,7 @@ jobs:
 
       - name: Run verification network — 5 categories A-E
         run: |
+          echo '::warning::AI-eval (LangGraph/DeepEval) requires evo1 LiteLLM endpoint — not reachable from ubuntu-latest; result is informational (R-10.3)'
           python3 -c "
           import sys
           sys.path.insert(0, 'src/compliance')
