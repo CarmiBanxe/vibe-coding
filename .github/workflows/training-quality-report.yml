@@ -15,6 +15,9 @@ jobs:
   deepeval-metrics:
     name: DeepEval — Training Corpus Quality
     runs-on: ubuntu-latest
+    # R-10.3: LLM-eval requires evo1/LiteLLM self-hosted runner — informational until migrated
+    # TODO(R-10.3): migrate to self-hosted runner with Tailscale access to evo1:11434 (Ollama/LiteLLM)
+    continue-on-error: true
 
     steps:
       - uses: actions/checkout@v4
@@ -29,6 +32,7 @@ jobs:
 
       - name: Seed corpus with CI verification run
         run: |
+          echo '::warning::AI-eval (DeepEval/LangGraph) requires evo1 LiteLLM endpoint — not reachable from ubuntu-latest; result is informational (R-10.3)'
           # Запускаем 20 тест-кейсов чтобы наполнить corpus перед отчётом
           python3 -c "
           import sys
@@ -150,6 +154,9 @@ jobs:
     name: Evidently — Behavioral Drift Monitor
     runs-on: ubuntu-latest
     needs: deepeval-metrics
+    # R-10.3: LLM-eval requires evo1/LiteLLM self-hosted runner — informational until migrated
+    # TODO(R-10.3): migrate to self-hosted runner with Tailscale access to evo1:11434 (Ollama/LiteLLM)
+    continue-on-error: true
 
     steps:
       - uses: actions/checkout@v4
