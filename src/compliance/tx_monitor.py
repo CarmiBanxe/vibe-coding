@@ -24,6 +24,7 @@ sanctions_check and crypto_aml are called by aml_orchestrator, not directly here
 from __future__ import annotations
 
 import asyncio
+from decimal import Decimal
 import time
 from typing import Optional
 
@@ -62,7 +63,7 @@ _ROUND_AMOUNT_MIN_GBP        = 5_000    # minimum amount to check for round-numb
 _RAPID_IN_OUT_WINDOW_SEC     = 3_600    # 1h layering detection window
 
 # FX rates (approximate, for scoring only — not for settlement)
-_FX_RATES = {"GBP": 1.0, "EUR": 0.86, "USD": 0.79, "USDT": 0.79, "ETH": 2500.0}
+_FX_RATES = {"GBP": Decimal("1.0"), "EUR": Decimal("0.86"), "USD": Decimal("0.79"), "USDT": Decimal("0.79"), "ETH": Decimal("2500.0")}
 
 __all__ = ["score_transaction"]
 
@@ -80,7 +81,7 @@ async def _get_redis() -> Optional[object]:
         return None
 
 
-async def _add_velocity(r, account: str, amount: float, window: int) -> float:
+async def _add_velocity(r, account: str, amount: Decimal, window: int) -> Decimal:
     if not r:
         return amount
     now = time.time()
@@ -92,7 +93,7 @@ async def _add_velocity(r, account: str, amount: float, window: int) -> float:
         await pipe.zremrangebyscore(key, 0, now - window)
         await pipe.execute()
         members = await r.zrange(key, 0, -1)
-        total = sum(float(m.split(":")[1]) for m in members if ":" in m)
+        total = sum(Decimal(m.split(":")[1]) for m in members if ":" in m) if members else Decimal("0")
         await r.expire(key, window + 3600)
         return total
     except Exception:
@@ -239,7 +240,7 @@ async def check_transaction(tx) -> dict:
         tx = TransactionInput(
             origin_jurisdiction=(tx.get("jurisdiction") or "GB").upper(),
             destination_jurisdiction=(tx.get("to_jurisdiction") or tx.get("jurisdiction") or "GB").upper(),
-            amount_gbp=float(tx.get("amount", 0)),
+            amount_gbp=Decimal(str(tx.get("amount", 0))),
             currency=tx.get("currency", "GBP"),
         )
     signals, meta = await score_transaction(tx)
